@@ -3,24 +3,10 @@ SCRIPTS_DIRECTORY ?= $(abspath $(CURDIR)/../scripts)
 .PHONY: test-handlers test-stores test-nats test-integration test-full setup help deps test dialyzer coverage check format clean setup-hooks logs push-and-publish compile
 
 ## Show this help message
-help:
-	@echo "BotArmyCore - Elixir Library"
-	@echo ""
-	@echo "Available commands:"
-	@echo "  make setup        - Set up project (deps.get + install git hooks)"
-	@echo "  make setup-hooks  - Install git hooks for pre-push validation"
-	@echo "  make test         - Run all tests"
-	@echo "  make credo        - Run linter (code style)"
-	@echo "  make dialyzer     - Run static analysis"
-	@echo "  make coverage     - Run tests with coverage"
-	@echo "  make check        - Run all checks (test, credo, dialyzer)"
-	@echo "  make format       - Format Elixir code"
-	@echo "  make clean        - Clean build artifacts"
-	@echo "  make logs         - Tail bot_army_core log with grc (brew install grc; make -C .. install-grc)"
-	@echo ""
 
 ## Initial setup
-setup: init deps setup-hooks
+##@ Available commands
+setup: init deps setup-hooks ## Set up project (deps.get + install git hooks)
 	@echo "Setup complete. Run 'make check' to verify everything works."
 
 ## Install git hooks
@@ -43,7 +29,7 @@ _compile-impl:
 
 ## Run all tests
 
-test:
+test: ## Run all tests
 	mix test
 
 test-handlers:
@@ -62,23 +48,23 @@ test-full:
 	mix test --include integration --include nats_live --trace
 
 ## Run static analysis
-dialyzer: deps
+dialyzer: deps ## Run static analysis
 	mix dialyzer
 
 ## Run tests with coverage reporting
-coverage:
+coverage: ## Run tests with coverage
 	mix coveralls --umbrella
 
 ## Run all checks
-check: test credo dialyzer
+check: test credo dialyzer ## Run all checks (test, credo, dialyzer)
 	@echo "All checks passed!"
 
 ## Format Elixir code
-format:
+format: ## Format Elixir code
 	mix format
 
 ## Clean build artifacts
-clean:
+clean: ## Clean build artifacts
 	mix clean
 	rm -rf _build cover doc
 
@@ -86,7 +72,7 @@ clean:
 push-and-publish: git-push
 	@$(MAKE) publish-release
 
-logs:
+logs: ## Tail bot_army_core log with grc (brew install grc; make -C .. install-grc)
 	@$(SCRIPTS_DIRECTORY)/tail_bot_log.sh
 
 # Shared targets (push, credo, pre-push-cleanup, bump-version, git-push).
@@ -97,3 +83,4 @@ $(warning bot_army_infra not found at $(BOT_ARMY_COMMON_MK) - shared targets una
 else
 include $(BOT_ARMY_COMMON_MK)
 endif
+HELP_TITLE := BotArmyCore - Elixir Library
